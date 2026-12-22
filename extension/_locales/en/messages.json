@@ -1,0 +1,54 @@
+{
+  "extName": {
+    "message": "yt-dlp Link Helper"
+  },
+  "extDescription": {
+    "message": "Detects HLS streams (.m3u8) and hands them to yt-dlp, with the right Referer and User-Agent."
+  },
+  "folder": {
+    "message": "Download folder"
+  },
+  "fileName": {
+    "message": "File name"
+  },
+  "empty": {
+    "message": "No stream found yet. Play the video for a few seconds and open this popup again."
+  },
+  "clear": {
+    "message": "Clear list"
+  },
+  "run": {
+    "message": "Open in terminal"
+  },
+  "copy": {
+    "message": "Copy command"
+  },
+  "copied": {
+    "message": "Copied ✓"
+  },
+  "started": {
+    "message": "Started ✓"
+  },
+  "error": {
+    "message": "Error: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "more": {
+    "message": "$COUNT$ more playlists (single quality levels)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "hostMissing": {
+    "message": "Helper not installed. Run install.sh from the project folder, then restart the browser."
+  },
+  "hostMissingWindows": {
+    "message": "Helper not installed. Run install.ps1 from the project folder (see README), then restart the browser."
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extName__",
+  "version": "1.0.0",
+  "description": "__MSG_extDescription__",
+  "default_locale": "en",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsM9iOC64mi7ikDdPfR7e5zMgfjr+XHkruBmAPpRCF0kM5mf+gE7qJRm6D55sILK90upmh4/52Rcjgq5iCTtPHsGQawimYCkWzv8s/as25Z5roNcKsFvmo+RyfvO8VMgDMZw5pBwaN/2vCHznhiAjtg7Q82ua7fRe7dIYuAiAhMZcMYQrteS07629KaN6PIW3qgig/3fNgj7X0EqcSNznejWPK+i/3Qoe6teQSeipiFS+GBzENHibcL/F1/ojWPPmcbQ2DkYqOMxpKztYFHdkqrFTBYzEa/PZtTkco4rMHqmMdTm+AuciyuAZwju1S7Oj5daK22HbHXVbHS0nwLwb0QIDAQAB",
+  "permissions": ["webRequest", "storage", "activeTab", "nativeMessaging"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "__MSG_extName__",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png" }
+  }
+}

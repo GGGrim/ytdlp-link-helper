@@ -1,0 +1,54 @@
+{
+  "extName": {
+    "message": "yt-dlp Link-Helfer"
+  },
+  "extDescription": {
+    "message": "Erkennt HLS-Streams (.m3u8) und übergibt sie mit passendem Referer und User-Agent an yt-dlp."
+  },
+  "folder": {
+    "message": "Speicherort"
+  },
+  "fileName": {
+    "message": "Dateiname"
+  },
+  "empty": {
+    "message": "Noch kein Stream gefunden. Video ein paar Sekunden abspielen und Popup erneut öffnen."
+  },
+  "clear": {
+    "message": "Liste leeren"
+  },
+  "run": {
+    "message": "Im Terminal starten"
+  },
+  "copy": {
+    "message": "Befehl kopieren"
+  },
+  "copied": {
+    "message": "Kopiert ✓"
+  },
+  "started": {
+    "message": "Gestartet ✓"
+  },
+  "error": {
+    "message": "Fehler: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "more": {
+    "message": "$COUNT$ weitere Playlists (einzelne Qualitäten)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "hostMissing": {
+    "message": "Hilfsprogramm nicht installiert. install.sh im Projektordner ausführen und den Browser neu starten."
+  },
+  "hostMissingWindows": {
+    "message": "Hilfsprogramm nicht installiert. install.ps1 im Projektordner ausführen (siehe README) und den Browser neu starten."
+  }
+}
