@@ -3,7 +3,7 @@
     "message": "yt-dlp Link Helper"
   },
   "extDescription": {
-    "message": "Detects HLS streams (.m3u8) and hands them to yt-dlp, with the right Referer and User-Agent."
+    "message": "Detects HLS streams, DASH streams and video files and hands them to yt-dlp, with the right Referer and User-Agent."
   },
   "folder": {
     "message": "Download folder"
@@ -50,5 +50,66 @@
   },
   "hostMissingWindows": {
     "message": "Helper not installed. Run install.ps1 from the project folder (see README), then restart the browser."
+  },
+  "rescan": {
+    "message": "Search again"
+  },
+  "rescanFound": {
+    "message": "$COUNT$ new found",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "rescanNothing": {
+    "message": "Nothing new found"
+  },
+  "loadedAt": {
+    "message": "loaded $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "choose": {
+    "message": "Choose language/quality"
+  },
+  "loading": {
+    "message": "Reading …"
+  },
+  "language": {
+    "message": "Language"
+  },
+  "languageDefault": {
+    "message": "Automatic language"
+  },
+  "quality": {
+    "message": "Quality"
+  },
+  "qualityBest": {
+    "message": "Best quality"
+  },
+  "noChoice": {
+    "message": "Contains only one version"
+  },
+  "hostOutdated": {
+    "message": "Helper is outdated. Run the install script in the project folder again."
+  },
+  "languageUnknown": {
+    "message": "Language not stated"
+  },
+  "qualityUnknown": {
+    "message": "Resolution unknown"
+  },
+  "onlyAudio": {
+    "message": "audio only"
+  },
+  "onlyVideo": {
+    "message": "video only"
+  },
+  "stale": {
+    "message": "This page was open before the extension was loaded. Please reload the page, otherwise streams may be missing."
   }
 }

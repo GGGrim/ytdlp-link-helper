@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Native messaging host for the yt-dlp Link Helper extension.
 
-Receives plain fields (url, referer, user agent, folder, name) and runs
-yt-dlp with them in a terminal window. It never receives or runs a shell
+Receives plain fields (url, referer, user agent, folder, name, language,
+height) and runs yt-dlp with them in a terminal window, or lists the languages
+and heights of a playlist. It never receives or runs a shell
 command: the arguments go to yt-dlp as a list.
 """
 import json
@@ -15,6 +16,7 @@ import sys
 from urllib.parse import urlparse
 
 WINDOWS = os.name == "nt"
+LANG = re.compile(r"[A-Za-z0-9-]{1,35}")
 CONFIG = os.path.expanduser("~/.config/ytdlp-link-helper/terminal")
 
 # How to run a command (given as argv) in each terminal.
@@ -129,8 +131,71 @@ def hold(args):
             pass
 
 
+def clean_env():
+    # Some browsers (e.g. Vivaldi) LD_PRELOAD their own libffmpeg.so; inherited
+    # by yt-dlp's ffmpeg it overrides the system libav* and makes ffmpeg crash.
+    return {k: v for k, v in os.environ.items()
+            if k not in ("LD_PRELOAD", "LD_LIBRARY_PATH", "VIVALDI_PRELOADS")}
+
+
+def find_ytdlp():
+    # On Windows only the .exe: a .bat or .cmd would run through cmd.exe.
+    return shutil.which("yt-dlp.exe" if WINDOWS else "yt-dlp")
+
+
+def format_selector(lang, height):
+    """yt-dlp format selector for the chosen language and height, None if nothing is chosen.
+
+    No fallback to another language or height: an error is better than
+    silently downloading the wrong version. Keep in step with popup.js.
+    """
+    if not lang and not height:
+        return None
+    h = f"[height={height}]" if height else ""
+    la = f"[language={lang}]" if lang else ""
+    selector = f"bv{h}+ba{la}/b{h}{la}"
+    return selector if lang else f"{selector}/bv{h}"
+
+
+def list_formats(msg):
+    """Ask yt-dlp which languages and heights a playlist offers."""
+    # The field is not called "url", so that helpers without this function
+    # reject the message instead of starting a download.
+    url, referer = msg.get("formatsUrl", ""), msg.get("referer", "")
+    ua = str(msg.get("userAgent", ""))[:500]
+    if not http_url(url):
+        return send({"ok": False, "error": "Invalid stream URL"})
+    if referer and not http_url(referer):
+        return send({"ok": False, "error": "Invalid Referer"})
+    ytdlp = find_ytdlp()
+    if not ytdlp:
+        return send({"ok": False, "error": "yt-dlp not found in PATH"})
+    args = [ytdlp, "-J", "--no-warnings"]
+    if referer:
+        args += ["--referer", referer]
+    if ua:
+        args += ["--user-agent", ua]
+    try:
+        res = subprocess.run([*args, "--", url], stdin=subprocess.DEVNULL, capture_output=True, timeout=45,
+                             env=clean_env(), creationflags=subprocess.CREATE_NO_WINDOW if WINDOWS else 0)
+    except subprocess.TimeoutExpired:
+        return send({"ok": False, "error": "yt-dlp did not answer in time"})
+    if res.returncode:
+        lines = res.stderr.decode(errors="replace").strip().splitlines()
+        return send({"ok": False, "error": (lines or ["yt-dlp failed"])[-1][:300]})
+    try:
+        formats = json.loads(res.stdout).get("formats") or []
+    except ValueError:
+        return send({"ok": False, "error": "Unexpected answer from yt-dlp"})
+    langs = {f["language"] for f in formats if LANG.fullmatch(f.get("language") or "")}
+    heights = {f["height"] for f in formats if isinstance(f.get("height"), int)}
+    send({"ok": True, "languages": sorted(langs), "heights": sorted(heights, reverse=True)})
+
+
 def main():
     msg = read_msg()
+    if msg.get("action") == "formats":
+        return list_formats(msg)
     url, referer = msg.get("url", ""), msg.get("referer", "")
     ua = str(msg.get("userAgent", ""))[:500]
     name = str(msg.get("name", "video")).replace("/", "_").strip() or "video"
@@ -145,8 +210,12 @@ def main():
     if not os.path.isabs(folder):
         start = "a drive such as C:\\" if WINDOWS else "/"
         return send({"ok": False, "error": f"Download folder must start with {start} or ~"})
-    # On Windows only the .exe: a .bat or .cmd would run through cmd.exe.
-    ytdlp = shutil.which("yt-dlp.exe" if WINDOWS else "yt-dlp")
+    lang, height = msg.get("language") or "", msg.get("height") or 0
+    if lang and not (isinstance(lang, str) and LANG.fullmatch(lang)):
+        return send({"ok": False, "error": "Invalid language"})
+    if type(height) is not int or not 0 <= height <= 20000:
+        return send({"ok": False, "error": "Invalid quality"})
+    ytdlp = find_ytdlp()
     if not ytdlp:
         return send({"ok": False, "error": "yt-dlp not found in PATH"})
     terminal = None if WINDOWS else pick_terminal()
@@ -155,6 +224,9 @@ def main():
 
     template = windows_template(name) if WINDOWS else name.replace("%", "%%") + ".%(ext)s"
     args = [ytdlp, "-N", "4", "-P", folder, "-o", template]
+    selector = format_selector(lang, height)
+    if selector:
+        args += ["-f", selector]
     if referer:
         args += ["--referer", referer]
     if ua:
@@ -165,15 +237,10 @@ def main():
         open_console(args)
         return send({"ok": True})
 
-    # Some browsers (e.g. Vivaldi) LD_PRELOAD their own libffmpeg.so; inherited
-    # by yt-dlp's ffmpeg it overrides the system libav* and makes ffmpeg crash.
-    env = {k: v for k, v in os.environ.items()
-           if k not in ("LD_PRELOAD", "LD_LIBRARY_PATH", "VIVALDI_PRELOADS")}
-
     subprocess.Popen(
         [*terminal, "sh", "-c", HOLD, "sh", *args],
         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-        start_new_session=True, env=env,
+        start_new_session=True, env=clean_env(),
     )
     send({"ok": True})
 

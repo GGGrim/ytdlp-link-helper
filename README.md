@@ -25,8 +25,11 @@ with little RAM.
 
 ## Features
 
-- Detects `.m3u8` playlists per tab, master playlists first; the badge shows how many were found
+- Detects HLS and DASH playlists by address or content type, and video files played directly; master playlists come first; the badge shows how many were found
 - Takes the Referer from the player's own request
+- Shows language and resolution of each entry, if the site states them
+- **Choose language/quality:** lists what a master playlist offers and downloads exactly that version
+- **Search again:** searches the current tab once more, e.g. after switching language or quality in the player
 - **Open in terminal:** starts yt-dlp in a new terminal window, which stays open afterwards
 - **Copy command:** a shell-safe `yt-dlp` command for the clipboard (on Windows for PowerShell)
 - Download folder setting, remembered between sessions
@@ -102,6 +105,14 @@ GNOME Terminal on GNOME, …), otherwise the first one it finds. To pick one:
 3. Adjust the download folder and the file name if needed.
 4. Click **Open in terminal**, or **Copy command** and paste it into a terminal.
 
+If you switch the language or quality in the player, let it play for a moment,
+open the popup and click **Search again**. The playlist loaded last is at the
+top of its group. Many players keep using the same master playlist, though:
+then the list does not change. Click **Choose language/quality** on the entry to
+pick a version from it. Otherwise yt-dlp takes the best quality and
+decides on the language itself. The choice needs the helper; after an update from an older version, run
+the install script again.
+
 The playlist URLs usually carry a token that expires after some time and may be
 bound to your IP address. If yt-dlp reports `HTTP Error 403`, reload the page
 and try again.
@@ -110,14 +121,14 @@ and try again.
 
 | File | Role |
 |---|---|
-| `extension/background.js` | Watches requests (read-only) and stores `.m3u8` URLs and their Referer per tab |
+| `extension/background.js` | Watches requests (read-only) and stores playlists, video files and their Referer per tab; reads playlists to tell masters from single qualities; searches the page again on request |
 | `extension/popup.js` | Lists the streams, builds the command, talks to the helper |
-| `native/ytdlp_host.py` | [Native messaging](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging) host that opens the terminal with yt-dlp |
+| `native/ytdlp_host.py` | [Native messaging](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging) host that opens the terminal with yt-dlp and lists languages and qualities |
 
 ### Security
 
 - The helper never receives a command. It gets plain fields: URL, Referer,
-  User-Agent, folder, name.
+  User-Agent, folder, name, language, height.
 - It checks that URL and Referer are `http(s)` and that the folder is an
   absolute path.
 - It runs yt-dlp with an argument list. The shell that keeps the terminal open
@@ -125,7 +136,11 @@ and try again.
   involved at that point.
 - Only the extension with the ID above may call it.
 - The extension needs access to all sites to see the stream requests. It only
-  reads request URLs and the Referer header and sends nothing anywhere.
+  reads request URLs, the Referer header and, on **Search again**, the page's list
+  of loaded resources and video addresses. When you open the popup, it loads the
+  detected playlists once more from the site to sort them and to read languages
+  and resolutions. It sends nothing
+  anywhere else.
 - No cookies are passed to yt-dlp.
 
 ## Troubleshooting
@@ -137,7 +152,8 @@ and try again.
 | No supported terminal found | Install one from the list, or use `--terminal` |
 | `HTTP Error 403` in the terminal | Token expired: reload the page and start again |
 | Download fails on Windows with a very long folder and file name | Windows limits paths to 260 characters: use a shorter folder or name |
-| Nothing is detected | The site may use DASH, DRM or its own player API, which this extension does not handle |
+| The page was open before the extension was loaded | Reload the page and play the video again |
+| Nothing is detected | The site may use DRM, disguise its playlists or use its own player API, which this extension does not handle |
 
 ## Uninstall
 

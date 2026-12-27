@@ -3,7 +3,7 @@
     "message": "yt-dlp Link-Helfer"
   },
   "extDescription": {
-    "message": "Erkennt HLS-Streams (.m3u8) und übergibt sie mit passendem Referer und User-Agent an yt-dlp."
+    "message": "Erkennt HLS-Streams, DASH-Streams und Videodateien und übergibt sie mit passendem Referer und User-Agent an yt-dlp."
   },
   "folder": {
     "message": "Speicherort"
@@ -50,5 +50,66 @@
   },
   "hostMissingWindows": {
     "message": "Hilfsprogramm nicht installiert. install.ps1 im Projektordner ausführen (siehe README) und den Browser neu starten."
+  },
+  "rescan": {
+    "message": "Neu suchen"
+  },
+  "rescanFound": {
+    "message": "$COUNT$ neu gefunden",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "rescanNothing": {
+    "message": "Nichts Neues gefunden"
+  },
+  "loadedAt": {
+    "message": "geladen $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "choose": {
+    "message": "Sprache/Qualität wählen"
+  },
+  "loading": {
+    "message": "Wird gelesen …"
+  },
+  "language": {
+    "message": "Sprache"
+  },
+  "languageDefault": {
+    "message": "Sprache automatisch"
+  },
+  "quality": {
+    "message": "Qualität"
+  },
+  "qualityBest": {
+    "message": "Beste Qualität"
+  },
+  "noChoice": {
+    "message": "Nur eine Fassung enthalten"
+  },
+  "hostOutdated": {
+    "message": "Hilfsprogramm veraltet. Installationsskript im Projektordner erneut ausführen."
+  },
+  "languageUnknown": {
+    "message": "Sprache nicht angegeben"
+  },
+  "qualityUnknown": {
+    "message": "Auflösung unbekannt"
+  },
+  "onlyAudio": {
+    "message": "nur Ton"
+  },
+  "onlyVideo": {
+    "message": "nur Bild"
+  },
+  "stale": {
+    "message": "Diese Seite war schon offen, als die Erweiterung geladen wurde. Bitte die Seite neu laden, sonst fehlen Spuren."
   }
 }
